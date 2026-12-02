@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMDb Analyzer & AI Recommender</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎬 IMDb Analyzer & AI Recommender</h1>
+      <p>Sube tus valoraciones de IMDb y descubre tu próxima película con IA</p>
+    </header>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>📊 Tus valoraciones de IMDb</h2>
+      </div>
+
+      <form method="POST" enctype="multipart/form-data" class="upload-form">
+        <input type="file" name="csv_file" accept=".csv" required />
+        <button type="submit" class="btn">Analizar y recomendar</button>
+      </form>
+
+      {% if error %}
+        <div class="error">⚠️ {{ error }}</div>
+      {% endif %}
+
+      {% if resumen %}
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>Títulos valorados</span>
+            <strong>{{ resumen.total }}</strong>
+          </div>
+          <div class="stat-box">
+            <span>Nota media</span>
+            <strong>⭐ {{ resumen.promedio }}</strong>
+          </div>
+          <div class="stat-box">
+            <span>Año más visto</span>
+            <strong>{{ resumen.anio_top[0] }} <small>({{ resumen.anio_top[1] }})</small></strong>
+          </div>
+        </div>
+
+        {% if resumen.recomendacion %}
+          {% if resumen.recomendacion.error %}
+            <div class="error">🤖 {{ resumen.recomendacion.error }}</div>
+          {% else %}
+            <div class="reco-card">
+              <div class="reco-info">
+                <span class="reco-tag">🤖 Recomendación IA · Película no vista</span>
+                <h3>
+                  {{ resumen.recomendacion.titulo }}
+                  {% if resumen.recomendacion.anio %}
+                    <span>({{ resumen.recomendacion.anio }})</span>
+                  {% endif %}
+                </h3>
+                {% if resumen.recomendacion.genero %}
+                  <p class="reco-genre">🎭 {{ resumen.recomendacion.genero }}</p>
+                {% endif %}
+                <p class="reco-desc">{{ resumen.recomendacion.motivo }}</p>
+              </div>
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if resumen.top_generos %}
+          <h3 class="section-title">🎭 Tus 5 géneros favoritos</h3>
+          <ul class="badges-list">
+            {% for genero, cantidad in resumen.top_generos %}
+              <li class="badge">{{ genero }} <span>{{ cantidad }}</span></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% if resumen.favoritas %}
+          <h3 class="section-title">🏆 Tus obras maestras (Nota 9 o 10)</h3>
+          <ul class="fav-grid">
+            {% for fav in resumen.favoritas %}
+              <li class="fav-item">
+                <div>
+                  <div class="fav-title">{{ fav.titulo }}</div>
+                  <div class="fav-year">{{ fav.anio }}</div>
+                </div>
+                <span class="rating-pill">★ {{ fav.nota }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        <h3 class="section-title">🎞️ Primeros títulos del archivo</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Título</th>
+                <th>Año</th>
+                <th>Géneros</th>
+                <th>Tu nota</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in resumen.titulos %}
+                <tr>
+                  <td><strong>{{ item.titulo }}</strong></td>
+                  <td>{{ item.anio }}</td>
+                  <td class="muted">{{ item.generos }}</td>
+                  <td><span class="rating-pill">★ {{ item.nota }}</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>
